@@ -56,6 +56,7 @@ document.getElementById('btn-voltar-jogadores').onclick = async () => {
   await renderizarListaJogadores();
   mostrarEcra('ecra-jogadores');
 };
+
 // ==========================================
 // ORDENAÇÃO DE JOGADORES
 // ==========================================
@@ -71,35 +72,26 @@ function ordenarJogadores(lista) {
 }
 
 // ==========================================
-// CÁLCULO DE MINUTOS
-// ==========================================
-// ==========================================
 // CÁLCULO DE MINUTOS (VERSÃO TEMPO REAL)
 // ==========================================
 function calcularMinutosPorJogo(jogo, jogadorId) {
   const convocados = jogo.convocados || [];
   if (!convocados.includes(jogadorId)) return 0;
 
-  // 1. Descobrir a duração da 1ª parte.
-  // Se a duração foi guardada, usamos. Se não (jogos antigos), assumimos 20 min por defeito.
   const duracao1aParte = jogo.duracaoPrimeiraParte || 20;
 
-  // 2. Descobrir a duração total do jogo até agora
   let duracaoTotal = 0;
   if (jogo.parte === 1) {
     duracaoTotal = jogo.minuto + (jogo.segundo / 60);
   } else {
-    // Se estamos na 2ª parte (ou terminou), somamos a 1ª parte real + o tempo da 2ª parte
     duracaoTotal = duracao1aParte + jogo.minuto + (jogo.segundo / 60);
   }
 
-  // 3. Verificar se era titular
   const listaTitulares = (jogo.titulares && jogo.titulares.length > 0) 
     ? jogo.titulares 
     : convocados.slice(0, 5);
   const comecouAJogar = listaTitulares.includes(jogadorId);
 
-  // 4. Recolher substituições do jogador
   const subsJogador = (jogo.substituicoes || []).filter(
     s => s.saiId === jogadorId || s.entraId === jogadorId
   );
@@ -108,9 +100,7 @@ function calcularMinutosPorJogo(jogo, jogadorId) {
     return comecouAJogar ? Math.round(duracaoTotal) : 0;
   }
 
-  // 5. Criar a linha temporal
   const eventosTempo = subsJogador.map(s => {
-    // Se a substituição foi na 2ª parte, somamos a duração REAL da 1ª parte
     const minutoReal = (s.parte === 2 ? duracao1aParte : 0) + s.minuto;
     return {
       minutoReal: minutoReal,
@@ -141,6 +131,7 @@ function calcularMinutosPorJogo(jogo, jogadorId) {
 
   return Math.max(0, Math.round(tempoTotalJogado));
 }
+
 // ==========================================
 // NAVEGAÇÃO
 // ==========================================
@@ -523,7 +514,7 @@ document.getElementById('btn-confirmar-titulares').onclick = async () => {
 };
 
 // ==========================================
-// COMEÇAR JOGO (chamado pelo ▶️ Iniciar Jogo no ecrã)
+// COMEÇAR JOGO
 // ==========================================
 async function comecarJogoAgora() {
   if (!estado.jogo) return;
@@ -655,7 +646,6 @@ function abrirPainelAcoes(jogadorId, botaoEl) {
   const jogador = estado.plantel.find(j => j.id === jogadorId);
   document.getElementById('painel-jogador-nome').textContent = `#${jogador.numero} ${jogador.nome}`;
 
-  // --- MOSTRAR/ESCONDER BOTÕES CONFORME A POSIÇÃO ---
   const btnDefesa = document.querySelector('.botoes-acoes .acao[data-tipo="defesa-gr"]');
   const btnGoloSofrido = document.querySelector('.botoes-acoes .acao[data-tipo="golo-deles"]');
 
@@ -696,7 +686,7 @@ async function registarEvento(tipo, resultado, jogadorId) {
   const evento = {
     id: 'e_' + Date.now() + Math.random().toString(36).slice(2, 6),
     tipo, resultado,
-    jogadorId: jogadorId, // Agora guarda o GR que sofreu o golo
+    jogadorId: jogadorId,
     minuto: estado.jogo.minuto,
     segundo: estado.jogo.segundo,
     parte: estado.jogo.parte,
@@ -802,9 +792,7 @@ function atualizarIndicadorParte() {
     if (cronEl) { cronEl.classList.remove('pausado'); cronEl.classList.add('terminado'); }
     if (controlos) controlos.classList.add('escondido');
     if (aviso) aviso.classList.remove('escondido');
-    
     if (btnGuardar) btnGuardar.classList.add('escondido'); 
-    
     return;
   }
 
@@ -812,7 +800,6 @@ function atualizarIndicadorParte() {
   if (aviso) aviso.classList.add('escondido');
   if (parteEl) parteEl.classList.remove('terminado');
   if (cronEl) cronEl.classList.remove('terminado');
-  
   if (btnGuardar) btnGuardar.classList.remove('escondido'); 
 
   if (parteEl) {
@@ -842,20 +829,22 @@ document.getElementById('btn-pausa').onclick = async () => {
 
 document.getElementById('btn-proxima-parte').onclick = async () => {
   if (estado.jogo.parte === 1) {
-    // ... (código que já tens para parar o cronómetro e mudar para a 2ª parte) ...
-    
-    // ADICIONA ESTA LINHA:
     estado.jogo.duracaoPrimeiraParte = estado.jogo.minuto + (estado.jogo.segundo / 60);
-    
     estado.jogo.parte = 2;
     estado.jogo.minuto = 0;
     estado.jogo.segundo = 0;
-    // ... (resto do código) ...
-    
+    atualizarCronometro();
+    atualizarIndicadorParte();
     await dbGuardarJogo(estado.jogo);
-    // ...
+  } else {
+    clearInterval(estado.cronometroInterval);
+    estado.jogo.terminado = true;
+    estado.jogo.pausado = true;
+    atualizarIndicadorParte();
+    await dbGuardarJogo(estado.jogo);
   }
 };
+
 // ==========================================
 // SUBSTITUIÇÕES
 // ==========================================
@@ -1079,11 +1068,14 @@ function renderizarEstatisticas() {
 const painelRelatorio = document.getElementById('painel-relatorio');
 
 document.getElementById('btn-exportar').onclick = () => {
-  if (!estado.jogo) return;
+  if (!estado.jogo) return alert('Não há jogo ativo.');
   renderizarRelatorio();
   painelRelatorio.classList.remove('escondido');
 };
-document.getElementById('btn-fechar-relatorio').onclick = () => painelRelatorio.classList.add('escondido');
+
+document.getElementById('btn-fechar-relatorio').onclick = () => {
+  painelRelatorio.classList.add('escondido');
+};
 
 document.getElementById('btn-guardar-imagem').onclick = async () => {
   const conteudo = document.getElementById('relatorio-conteudo');
@@ -1100,12 +1092,13 @@ document.getElementById('btn-guardar-imagem').onclick = async () => {
     link.click();
   } catch (err) {
     console.error(err);
-    alert('Erro ao gerar imagem. Vê o Console.');
+    alert('Erro ao gerar imagem.');
   } finally {
     btn.textContent = '🖼️ Guardar imagem';
     btn.disabled = false;
   }
 };
+
 document.getElementById('btn-imprimir').onclick = () => window.print();
 
 function renderizarRelatorio() {

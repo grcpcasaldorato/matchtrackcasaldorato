@@ -29,7 +29,7 @@
 
     <ul id="lista-jogos" class="lista-jogos"></ul>
 
-       <div class="acoes-fundo">
+    <div class="acoes-fundo">
       <button id="btn-ir-ranking" class="btn-secundario">🏆 Ranking</button>
       <button id="btn-ir-jogadores" class="btn-secundario">👤 Jogadores</button>
       <button id="btn-ir-plantel" class="btn-secundario">⚙️ Plantel</button>
@@ -153,21 +153,19 @@
 
     <ul id="lista-convocatoria" class="lista-jogadores"></ul>
 
-   <div class="acoes-fundo">
+    <div class="acoes-fundo">
       <button id="btn-voltar-home-2" class="btn-secundario">← Voltar</button>
       <button id="btn-guardar-agendado" class="btn-primario">📅 Guardar Agendado</button>
     </div>
   </section>
 
   <!-- ============ ECRÃ 6: JOGO ============ -->
-  <!-- AQUI ESTAVA O ERRO: FALTAVA ESTA TAG SECTION -->
   <section id="ecra-jogo" class="ecra escondido">
     
     <header class="header-jogo">
       <div class="header-topo">
         <button id="btn-sair-jogo" class="btn-sair">← Sair</button>
         
-        <!-- Nova estrutura do placar central -->
         <div class="placar-container">
           <div class="tempo-jogo">
             <div class="cronometro" id="cronometro">00:00</div>
@@ -181,7 +179,7 @@
           </div>
         </div>
 
-        <div style="width: 70px;"></div> <!-- Espaçador para equilibrar o botão Sair -->
+        <div style="width: 70px;"></div> <!-- Espaçador -->
       </div>
 
       <div class="controlos-tempo" id="controlos-tempo">
@@ -214,10 +212,11 @@
       <button id="btn-fechar-acoes" class="btn-secundario">Fechar</button>
     </div>
 
-    <div class="acoes-fundo">
+    <!-- AQUI ESTÃO OS BOTÕES DE AÇÃO DO JOGO -->
+    <div class="acoes-fundo jogo-acoes">
       <button id="btn-undo" class="btn-secundario">↶ Desfazer</button>
       <button id="btn-exportar" class="btn-secundario">📄 Exportar</button>
-      <button id="btn-guardar-jogo" class="btn-primario">💾 Guardar Jogo</button>
+      <button id="btn-guardar-jogo" class="btn-primario">💾 Guardar</button>
     </div>
 
     <div id="painel-substituicao" class="painel-acoes escondido">
@@ -252,7 +251,7 @@
     </header>
 
     <div class="ranking-filtros">
-            <select id="ranking-metrica" class="input-grande">
+      <select id="ranking-metrica" class="input-grande">
         <option value="todos">📋 Todos</option>
         <option value="golos">⚽ Golos</option>
         <option value="assistencias">🎯 Assistências</option>
@@ -316,6 +315,7 @@
       <button id="btn-voltar-home-5" class="btn-secundario">← Voltar</button>
     </div>
   </section>
+  
   <!-- ============ PAINEL DE ESCOLHA DE TITULARES ============ -->
   <div id="painel-titulares" class="painel-acoes escondido">
     <div class="painel-acoes-titulo">Escolhe os 5 iniciais</div>
@@ -336,6 +336,7 @@
       <button id="btn-confirmar-titulares" class="btn-primario" disabled>Confirmar</button>
     </div>
   </div>
+  
   <!-- ============ PAINEL DE EDIÇÃO DE JOGADOR ============ -->
   <div id="painel-editar-jogador" class="painel-acoes escondido">
     <div class="painel-acoes-titulo">Editar Jogador</div>
@@ -371,7 +372,6 @@
   <div id="painel-stats" class="painel-stats escondido">
     <header class="painel-stats-header">
       <h2>Estatísticas</h2>
-      <!-- Deixa ficar apenas o botão de Fechar -->
       <button id="btn-fechar-stats" class="btn-secundario">Fechar</button>
     </header>
     <div class="resumo-equipa" id="resumo-equipa"></div>
