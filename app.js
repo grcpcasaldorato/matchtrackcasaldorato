@@ -73,47 +73,74 @@ function ordenarJogadores(lista) {
 // ==========================================
 // CÁLCULO DE MINUTOS
 // ==========================================
+// ==========================================
+// CÁLCULO DE MINUTOS (VERSÃO TEMPO REAL)
+// ==========================================
 function calcularMinutosPorJogo(jogo, jogadorId) {
   const convocados = jogo.convocados || [];
   if (!convocados.includes(jogadorId)) return 0;
 
-  // 1. Definir a duração total do jogo (padrão: 20 min na 1ª parte)
+  // 1. Descobrir a duração da 1ª parte.
+  // Se a duração foi guardada, usamos. Se não (jogos antigos), assumimos 20 min por defeito.
+  const duracao1aParte = jogo.duracaoPrimeiraParte || 20;
+
+  // 2. Descobrir a duração total do jogo até agora
   let duracaoTotal = 0;
-  if (jogo.terminado) {
-    duracaoTotal = jogo.parte === 2 ? (20 + jogo.minuto) : jogo.minuto;
+  if (jogo.parte === 1) {
+    duracaoTotal = jogo.minuto + (jogo.segundo / 60);
   } else {
-    duracaoTotal = jogo.parte === 2 ? (20 + jogo.minuto) : jogo.minuto;
+    // Se estamos na 2ª parte (ou terminou), somamos a 1ª parte real + o tempo da 2ª parte
+    duracaoTotal = duracao1aParte + jogo.minuto + (jogo.segundo / 60);
   }
 
-  // 2. Verificar se foi titular (lida com listas vazias ou IDs diferentes)
-  const listaTitulares = (jogo.titulares && jogo.titulares.length > 0) ? jogo.titulares : convocados;
-  const esteveDesdeInicio = listaTitulares.includes(jogadorId);
+  // 3. Verificar se era titular
+  const listaTitulares = (jogo.titulares && jogo.titulares.length > 0) 
+    ? jogo.titulares 
+    : convocados.slice(0, 5);
+  const comecouAJogar = listaTitulares.includes(jogadorId);
+
+  // 4. Recolher substituições do jogador
+  const subsJogador = (jogo.substituicoes || []).filter(
+    s => s.saiId === jogadorId || s.entraId === jogadorId
+  );
+
+  if (subsJogador.length === 0) {
+    return comecouAJogar ? Math.round(duracaoTotal) : 0;
+  }
+
+  // 5. Criar a linha temporal
+  const eventosTempo = subsJogador.map(s => {
+    // Se a substituição foi na 2ª parte, somamos a duração REAL da 1ª parte
+    const minutoReal = (s.parte === 2 ? duracao1aParte : 0) + s.minuto;
+    return {
+      minutoReal: minutoReal,
+      tipo: s.entraId === jogadorId ? 'entra' : 'sai'
+    };
+  });
   
-  const subsJogador = (jogo.substituicoes || []).filter(s => s.saiId === jogadorId || s.entraId === jogadorId);
-  const temEventos = (jogo.eventos || []).some(ev => ev.jogadorId === jogadorId);
+  eventosTempo.sort((a, b) => a.minutoReal - b.minutoReal);
 
-  // 3. Se ele tem eventos e não há registo de substituição, é porque jogou o jogo todo!
-  if (!esteveDesdeInicio && subsJogador.length === 0 && temEventos) {
-    return duracaoTotal;
-  }
+  let tempoTotalJogado = 0;
+  let emCampoDesde = comecouAJogar ? 0 : null;
 
-  // 4. Cálculo normal
-  let entrouEm = esteveDesdeInicio ? 0 : null;
-  let saiuEm = null;
-
-  subsJogador.forEach(s => {
-    // Se a substituição foi na 2ª parte, soma os 20 min da 1ª parte
-    const minutoReal = (s.parte === 2 ? 20 : 0) + s.minuto;
-    if (s.entraId === jogadorId) entrouEm = minutoReal;
-    if (s.saiId === jogadorId) saiuEm = minutoReal;
+  eventosTempo.forEach(ev => {
+    if (ev.tipo === 'entra') {
+      emCampoDesde = ev.minutoReal;
+    } 
+    else if (ev.tipo === 'sai') {
+      if (emCampoDesde !== null) {
+        tempoTotalJogado += (ev.minutoReal - emCampoDesde);
+        emCampoDesde = null;
+      }
+    }
   });
 
-  if (entrouEm === null) return 0; 
+  if (emCampoDesde !== null) {
+    tempoTotalJogado += (duracaoTotal - emCampoDesde);
+  }
 
-  const fim = saiuEm !== null ? saiuEm : duracaoTotal;
-  return Math.max(0, Math.round(fim - entrouEm));
+  return Math.max(0, Math.round(tempoTotalJogado));
 }
-
 // ==========================================
 // NAVEGAÇÃO
 // ==========================================
@@ -815,28 +842,20 @@ document.getElementById('btn-pausa').onclick = async () => {
 
 document.getElementById('btn-proxima-parte').onclick = async () => {
   if (estado.jogo.parte === 1) {
-    if (!confirm('Terminar a 1ª parte?')) return;
+    // ... (código que já tens para parar o cronómetro e mudar para a 2ª parte) ...
+    
+    // ADICIONA ESTA LINHA:
+    estado.jogo.duracaoPrimeiraParte = estado.jogo.minuto + (estado.jogo.segundo / 60);
+    
     estado.jogo.parte = 2;
     estado.jogo.minuto = 0;
     estado.jogo.segundo = 0;
-    estado.jogo.pausado = true;
-    clearInterval(estado.cronometroInterval);
-    atualizarCronometro();
-    atualizarIndicadorParte();
-    atualizarBotaoPausa();
+    // ... (resto do código) ...
+    
     await dbGuardarJogo(estado.jogo);
-    alert('Intervalo! Clica ▶️ Retomar quando começar a 2ª parte.');
-  } else {
-    if (!confirm('Terminar o jogo?')) return;
-    clearInterval(estado.cronometroInterval);
-    estado.jogo.terminado = true;
-    estado.jogo.pausado = false;
-    await dbGuardarJogo(estado.jogo);
-    await renderizarListaJogos();
-    mostrarEcra('ecra-home');
+    // ...
   }
 };
-
 // ==========================================
 // SUBSTITUIÇÕES
 // ==========================================

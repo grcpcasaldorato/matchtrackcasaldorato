@@ -142,7 +142,7 @@
       <input type="text" id="input-competicao" class="input-grande" placeholder="Ex: Campeonato Distrital">
     </div>
 
-        <h3 style="margin-top:8px">Convocatória</h3>
+    <h3 style="margin-top:8px">Convocatória</h3>
     <p class="sub" style="font-size:13px">
       Toca nos jogadores para os convocar (para o banco)
     </p>
@@ -154,28 +154,37 @@
     <ul id="lista-convocatoria" class="lista-jogadores"></ul>
 
    <div class="acoes-fundo">
-  <button id="btn-voltar-home-2" class="btn-secundario">← Voltar</button>
-  <button id="btn-guardar-agendado" class="btn-primario">📅 Guardar Agendado</button>
-</div>
+      <button id="btn-voltar-home-2" class="btn-secundario">← Voltar</button>
+      <button id="btn-guardar-agendado" class="btn-primario">📅 Guardar Agendado</button>
+    </div>
   </section>
 
   <!-- ============ ECRÃ 6: JOGO ============ -->
+  <!-- AQUI ESTAVA O ERRO: FALTAVA ESTA TAG SECTION -->
   <section id="ecra-jogo" class="ecra escondido">
+    
     <header class="header-jogo">
       <div class="header-topo">
         <button id="btn-sair-jogo" class="btn-sair">← Sair</button>
-        <div style="text-align:center">
-          <div class="cronometro" id="cronometro">00:00</div>
-          <div class="parte" id="indicador-parte">1ª Parte</div>
+        
+        <!-- Nova estrutura do placar central -->
+        <div class="placar-container">
+          <div class="tempo-jogo">
+            <div class="cronometro" id="cronometro">00:00</div>
+            <div class="parte" id="indicador-parte">1ª Parte</div>
+          </div>
+          
+          <div class="resultado-container">
+            <div class="equipa-nome">GRCP Casal do Rato</div>
+            <div class="resultado" id="resultado">0 - 0</div>
+            <div class="equipa-nome" id="header-adversario">Adversário</div>
+          </div>
         </div>
-        <div style="width:70px"></div>
+
+        <div style="width: 70px;"></div> <!-- Espaçador para equilibrar o botão Sair -->
       </div>
-      <div class="info-jogo">
-        <div class="adversario-txt">Nós</div>
-        <div class="resultado" id="resultado">0 - 0</div>
-        <div class="adversario-txt" id="header-adversario">Adversário</div>
-      </div>
-            <div class="controlos-tempo" id="controlos-tempo">
+
+      <div class="controlos-tempo" id="controlos-tempo">
         <button id="btn-pausa" class="btn-ctrl">⏸️ Pausa</button>
         <button id="btn-proxima-parte" class="btn-ctrl">⏭️ Terminar 1ª Parte</button>
       </div>

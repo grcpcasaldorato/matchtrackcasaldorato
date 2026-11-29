@@ -212,77 +212,124 @@ button:active { transform: scale(0.97); }
 .header-jogo {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 16px;
   background: var(--bg-card);
-  border-radius: 14px;
-  border-top: 4px solid var(--vermelho);
+  border-radius: 16px;
+  border-top: 5px solid var(--vermelho);
   box-shadow: var(--sombra-md);
+  margin-bottom: 8px;
 }
+
 .header-topo {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
 }
-.header-topo > div { flex: 1; }
+
 .btn-sair {
   background: var(--bg-suave);
   color: var(--texto-suave);
-  padding: 8px 14px;
+  padding: 8px 12px;
   font-size: 13px;
   border: 1px solid var(--borda);
-  align-self: flex-start;
+  border-radius: 8px;
+  height: fit-content;
 }
+
+/* --- NOVO PLACAR CENTRAL --- */
+.placar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 6px;
+}
+
+.tempo-jogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .cronometro {
-  font-size: 28px;
-  font-weight: bold;
+  font-size: 26px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--vermelho);
+  line-height: 1;
 }
-.parte { font-size: 14px; color: var(--texto-suave); }
-.info-jogo { text-align: center; }
-.info-jogo .resultado {
-  font-size: 24px;
-  font-weight: bold;
-  color: var(--verde);
-}
-.adversario-txt {
+
+.parte {
   font-size: 12px;
-  color: var(--texto-suave);
+  font-weight: 700;
+  color: #fff;
+  background: var(--vermelho);
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1;
 }
+
+.resultado-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; /* Reduzi o espaço entre os nomes e o resultado */
+  background: var(--bg-suave);
+  padding: 6px 12px; /* Reduzi um pouco o padding lateral */
+  border-radius: 12px;
+  border: 1px solid var(--borda);
+  width: 100%; /* Ocupa a largura disponível */
+  max-width: 400px; /* Impede que fique demasiado largo em tablets */
+}
+
+.equipa-nome {
+  font-size: 13px;
+  color: var(--texto-suave);
+  font-weight: 600;
+  text-transform: uppercase;
+  
+  /* AQUI ESTÁ A CORREÇÃO PARA O NOME APARECER TODO */
+  max-width: none; /* Remove o limite de 90px que estava a cortar */
+  white-space: normal; /* Permite que o nome quebre para a linha de baixo se for muito grande */
+  text-align: center;
+  flex: 1; /* Faz com que os dois nomes dividam o espaço de forma igual */
+  line-height: 1.1;
+}
+
+/* O resultado fica no meio sem encolher */
+.resultado {
+  font-size: 26px; /* Ligeiramente mais pequeno para dar espaço aos nomes */
+  font-weight: 800;
+  color: var(--verde);
+  letter-spacing: 1px;
+  flex-shrink: 0; /* Impede que o "2 - 11" seja esmagado */
+  margin: 0 4px;
+}
+
+/* --- ESTADOS DO CRONÓMETRO --- */
+.cronometro.pausado { color: var(--amarelo); }
+.parte.pausado { background: var(--amarelo); color: #1f2937; }
+.cronometro.terminado { color: var(--vermelho-escuro); }
+.parte.terminado { background: var(--vermelho-escuro); }
 
 .controlos-tempo {
   display: flex;
   gap: 8px;
+  margin-top: 4px;
 }
 .btn-ctrl {
   flex: 1;
   background: var(--bg-suave);
   color: var(--texto);
-  padding: 10px;
-  font-size: 13px;
-  border: 1px solid var(--borda);
-}
-
-/* Cronómetro em pausa */
-.cronometro.pausado { color: var(--amarelo); }
-.parte.pausado { color: var(--amarelo); }
-/* Cronómetro em fim */
-.cronometro.terminado { color: var(--vermelho); }
-.parte.terminado { color: var(--vermelho); font-weight: bold; }
-
-/* Aviso jogo terminado */
-.aviso-terminado {
-  background: #fee2e2;
-  color: var(--vermelho-escuro);
-  text-align: center;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 12px;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.5px;
-  border-left: 4px solid var(--vermelho);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
 }
 
 /* ============ GRID DE JOGADORES ============ */
@@ -1075,13 +1122,12 @@ button:active { transform: scale(0.97); }
 }
 .rank-item.pos-2 {
   border-left-color: #cbd5e1;
-  background: linear-gradient(90deg, #f1f5f9 0%, #ffffff 100%);
+  background: linear-gradient(90deg, #e2e8f0 0%, #ffffff 100%); /* Prateado mais visível */
 }
 .rank-item.pos-3 {
   border-left-color: #b45309;
-  background: linear-gradient(90deg, #fde68a 0%, #ffffff 100%);
+  background: linear-gradient(90deg, #ffedd5 0%, #ffffff 100%); /* Laranja/Bronze para diferenciar do Ouro */
 }
-
 .rank-pos {
   font-weight: bold;
   font-size: 18px;
@@ -1308,6 +1354,22 @@ button:active { transform: scale(0.97); }
   .lista-jogos li .jogo-sub { font-size: 12px; }
 
   /* ---------- ECRÃ JOGO ---------- */
+  @media (max-width: 700px) {
+  /* ... código existente ... */
+  
+  /* ---------- ECRÃ JOGO ---------- */
+  .header-jogo {
+    padding: 12px;
+    gap: 10px;
+  }
+  .cronometro { font-size: 22px; }
+  .parte { font-size: 10px; padding: 3px 6px; }
+  .resultado-container { padding: 4px 12px; gap: 8px; }
+  .resultado { font-size: 24px; }
+  .equipa-nome { font-size: 11px; max-width: 70px; }
+  .btn-sair { padding: 6px 10px; font-size: 12px; }
+  .btn-ctrl { padding: 10px; font-size: 12px; }
+}
   .header-jogo {
     padding: 10px 12px;
     gap: 6px;
