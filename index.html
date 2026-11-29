@@ -215,7 +215,7 @@
     <!-- AQUI ESTÃO OS BOTÕES DE AÇÃO DO JOGO -->
     <div class="acoes-fundo jogo-acoes">
       <button id="btn-undo" class="btn-secundario">↶ Desfazer</button>
-      <button id="btn-exportar" class="btn-secundario" onclick="abrirRelatorio()">📄 Exportar</button>
+      <button id="btn-exportar" class="btn-secundario">📄 Exportar</button>
       <button id="btn-guardar-jogo" class="btn-primario">💾 Guardar</button>
     </div>
 
@@ -417,7 +417,7 @@
     <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js?v=7') // <--- Muda o número aqui também
+      navigator.serviceWorker.register('./service-worker.js?v=9') // <--- Muda o número aqui também
         .then(reg => {
           reg.update(); // Força a procura de atualizações
           console.log('✅ PWA ativo');
