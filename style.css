@@ -735,3 +735,36 @@ button:active { transform: scale(0.96); }
   display: flex !important;
   background: var(--bg) !important;
 }
+/* Ajuste do Relatório para Telemóvel */
+@media (max-width: 700px) {
+  .painel-relatorio-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .painel-relatorio-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .painel-relatorio-acoes button {
+    width: 100%;
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  /* O botão fechar fica na linha de baixo, ocupando o espaço todo */
+  #btn-fechar-relatorio, #btn-fechar-relatorio-jogador {
+    grid-column: 1 / -1;
+  }
+  
+  /* Diminuir um pouco o padding do relatório para caber melhor */
+  .relatorio-conteudo {
+    padding: 16px;
+  }
+  
+  .rel-header h1 { font-size: 20px; }
+  .rel-resultado { font-size: 32px; }
+}
