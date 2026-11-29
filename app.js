@@ -5,6 +5,7 @@ const estado = {
   plantel: [],
   jogo: null,
   jogadorSelecionado: null,
+  jogadorAtualDetalheId: null,
   cronometroInterval: null
 };
 
@@ -43,18 +44,13 @@ document.getElementById('btn-voltar-global').onclick = async () => {
   const visivel = document.querySelector('.ecra:not(.escondido)');
   if (!visivel) return;
   const destino = VOLTAR_PARA[visivel.id];
-  
+
   if (destino) {
     if (destino === 'ecra-jogadores') {
       await renderizarListaJogadores();
     }
     mostrarEcra(destino);
   }
-};
-
-document.getElementById('btn-voltar-jogadores').onclick = async () => {
-  await renderizarListaJogadores();
-  mostrarEcra('ecra-jogadores');
 };
 
 // ==========================================
@@ -87,8 +83,8 @@ function calcularMinutosPorJogo(jogo, jogadorId) {
     duracaoTotal = duracao1aParte + jogo.minuto + (jogo.segundo / 60);
   }
 
-  const listaTitulares = (jogo.titulares && jogo.titulares.length > 0) 
-    ? jogo.titulares 
+  const listaTitulares = (jogo.titulares && jogo.titulares.length > 0)
+    ? jogo.titulares
     : convocados.slice(0, 5);
   const comecouAJogar = listaTitulares.includes(jogadorId);
 
@@ -107,7 +103,7 @@ function calcularMinutosPorJogo(jogo, jogadorId) {
       tipo: s.entraId === jogadorId ? 'entra' : 'sai'
     };
   });
-  
+
   eventosTempo.sort((a, b) => a.minutoReal - b.minutoReal);
 
   let tempoTotalJogado = 0;
@@ -116,8 +112,7 @@ function calcularMinutosPorJogo(jogo, jogadorId) {
   eventosTempo.forEach(ev => {
     if (ev.tipo === 'entra') {
       emCampoDesde = ev.minutoReal;
-    } 
-    else if (ev.tipo === 'sai') {
+    } else if (ev.tipo === 'sai') {
       if (emCampoDesde !== null) {
         tempoTotalJogado += (ev.minutoReal - emCampoDesde);
         emCampoDesde = null;
@@ -194,9 +189,9 @@ function renderizarPlantel() {
       <span class="num">${j.numero}</span>
       <span class="nome">${j.nome}</span>
       <span class="pos-tag pos-${j.posicao || 'ALA'}">${j.posicao || 'ALA'}</span>
-      <button class="btn-editar-jogador btn-secundario" title="Editar"
+      <button type="button" class="btn-editar-jogador btn-secundario" title="Editar"
         style="padding:8px 10px;font-size:13px">✏️</button>
-      <button class="btn-remover-jogador btn-secundario" title="Remover"
+      <button type="button" class="btn-remover-jogador btn-secundario" title="Remover"
         style="padding:8px 10px;font-size:13px">✕</button>
     `;
     li.querySelector('.btn-editar-jogador').onclick = (e) => {
@@ -251,7 +246,19 @@ document.getElementById('btn-guardar-edit').onclick = async () => {
 
   painelEditar.classList.add('escondido');
   jogadorEmEdicaoId = null;
+
   renderizarPlantel();
+
+  const ecraJogadores = document.getElementById('ecra-jogadores');
+  if (ecraJogadores && !ecraJogadores.classList.contains('escondido')) {
+    await renderizarListaJogadores();
+  }
+
+  if (estado.jogadorAtualDetalheId === jogador.id) {
+    document.getElementById('jd-num').textContent = jogador.numero;
+    document.getElementById('jd-nome').textContent = jogador.nome;
+    document.getElementById('jd-pos').textContent = jogador.posicao || 'ALA';
+  }
 };
 
 // ==========================================
@@ -288,7 +295,7 @@ async function renderizarListaJogos() {
         <span>vs ${j.adversario}</span>
         <span class="jogo-res">
           ${j.golosCasa} - ${j.golosFora}
-          <button class="btn-apagar-jogo" title="Apagar jogo">🗑️</button>
+          <button type="button" class="btn-apagar-jogo" title="Apagar jogo">🗑️</button>
         </span>
       </div>
       <div class="jogo-sub">
@@ -569,7 +576,7 @@ function iniciarJogo(jogo) {
     }
   } else {
     if (controlosAgendado) controlosAgendado.classList.add('escondido');
-    
+
     if (jogo.terminado) {
       if (controlosTempo) controlosTempo.classList.add('escondido');
     } else {
@@ -577,7 +584,7 @@ function iniciarJogo(jogo) {
     }
   }
 
-  atualizarIndicadorParte(); 
+  atualizarIndicadorParte();
 
   if (estado.cronometroInterval) clearInterval(estado.cronometroInterval);
   if (!jogo.terminado && !jogo.pausado && !jogo.agendado) arrancarCronometro();
@@ -638,11 +645,11 @@ function abrirPainelAcoes(jogadorId, botaoEl) {
     alert('Este jogo já terminou. Não é possível registar mais eventos.');
     return;
   }
-  
+
   estado.jogadorSelecionado = jogadorId;
   document.querySelectorAll('.grid-jogadores button').forEach(b => b.classList.remove('selecionado'));
   botaoEl.classList.add('selecionado');
-  
+
   const jogador = estado.plantel.find(j => j.id === jogadorId);
   document.getElementById('painel-jogador-nome').textContent = `#${jogador.numero} ${jogador.nome}`;
 
@@ -792,7 +799,7 @@ function atualizarIndicadorParte() {
     if (cronEl) { cronEl.classList.remove('pausado'); cronEl.classList.add('terminado'); }
     if (controlos) controlos.classList.add('escondido');
     if (aviso) aviso.classList.remove('escondido');
-    if (btnGuardar) btnGuardar.classList.add('escondido'); 
+    if (btnGuardar) btnGuardar.classList.add('escondido');
     return;
   }
 
@@ -800,7 +807,7 @@ function atualizarIndicadorParte() {
   if (aviso) aviso.classList.add('escondido');
   if (parteEl) parteEl.classList.remove('terminado');
   if (cronEl) cronEl.classList.remove('terminado');
-  if (btnGuardar) btnGuardar.classList.remove('escondido'); 
+  if (btnGuardar) btnGuardar.classList.remove('escondido');
 
   if (parteEl) {
     parteEl.textContent = estado.jogo.parte === 1 ? '1ª Parte' : '2ª Parte';
@@ -1147,8 +1154,8 @@ function renderizarRelatorio() {
       icone = '⚽'; descricao = `Golo — #${j.numero} ${j.nome}`; classeExtra = 'crono-golo';
     } else if (ev.tipo === 'golo-deles') {
       const j = estado.plantel.find(p => p.id === ev.jogadorId);
-      icone = '🥅'; 
-      descricao = j ? `Golo sofrido — #${j.numero} ${j.nome}` : 'Golo do adversário'; 
+      icone = '🥅';
+      descricao = j ? `Golo sofrido — #${j.numero} ${j.nome}` : 'Golo do adversário';
       classeExtra = 'crono-golo-adv';
     } else if (ev.tipo === 'assistencia') {
       const j = estado.plantel.find(p => p.id === ev.jogadorId);
@@ -1317,8 +1324,17 @@ async function renderizarListaJogadores() {
       <span class="jog-mini-stats">
         <strong>${r.golos}</strong>G · <strong>${r.assistencias}</strong>A · <strong>${r.jogos}</strong>J
       </span>
+      <button type="button" class="btn-editar-jogador-hist btn-secundario" title="Editar jogador"
+        style="padding:6px 10px;font-size:13px;margin-left:8px">✏️</button>
     `;
+
     li.onclick = () => abrirDetalheJogador(j.id);
+
+    li.querySelector('.btn-editar-jogador-hist').onclick = (e) => {
+      e.stopPropagation();
+      abrirEdicaoJogador(j.id);
+    };
+
     listaJogadoresHist.appendChild(li);
   });
 }
