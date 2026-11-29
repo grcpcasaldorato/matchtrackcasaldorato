@@ -1067,34 +1067,37 @@ function renderizarEstatisticas() {
 // ==========================================
 const painelRelatorio = document.getElementById('painel-relatorio');
 
-document.getElementById('btn-exportar').onclick = () => {
+document.getElementById('btn-exportar').onclick = function() {
   if (!estado.jogo) return alert('Não há jogo ativo.');
   renderizarRelatorio();
   painelRelatorio.classList.remove('escondido');
 };
 
-document.getElementById('btn-fechar-relatorio').onclick = () => {
+document.getElementById('btn-fechar-relatorio').onclick = function() {
   painelRelatorio.classList.add('escondido');
 };
 
-document.getElementById('btn-guardar-imagem').onclick = async () => {
+document.getElementById('btn-guardar-imagem').onclick = async function() {
   const conteudo = document.getElementById('relatorio-conteudo');
-  const btn = document.getElementById('btn-guardar-imagem');
-  btn.textContent = '⏳ A gerar...';
+  const btn = this;
+  const txtOriginal = btn.innerHTML;
+  btn.innerHTML = '⏳ A gerar...';
   btn.disabled = true;
+
   try {
     const canvas = await html2canvas(conteudo, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
     const link = document.createElement('a');
     const data = estado.jogo.data || new Date().toISOString().slice(0, 10);
-    const adversario = estado.jogo.adversario.replace(/\s+/g, '_');
-    link.download = `relatorio_${data}_vs_${adversario}.png`;
+    link.download = `relatorio_${data}_vs_${estado.jogo.adversario}.png`;
     link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   } catch (err) {
     console.error(err);
     alert('Erro ao gerar imagem.');
   } finally {
-    btn.textContent = '🖼️ Guardar imagem';
+    btn.innerHTML = txtOriginal;
     btn.disabled = false;
   }
 };
@@ -1810,37 +1813,42 @@ document.getElementById('btn-voltar-home-2').onclick = () => mostrarEcra('ecra-h
 // ==========================================
 const painelRelatorioJogador = document.getElementById('painel-relatorio-jogador');
 
-document.getElementById('btn-exportar-jogador').onclick = () => {
+document.getElementById('btn-exportar-jogador').onclick = function() {
   const id = estado.jogadorAtualDetalheId;
   if (!id) return;
   renderizarRelatorioJogador(id);
   painelRelatorioJogador.classList.remove('escondido');
 };
-document.getElementById('btn-fechar-relatorio-jogador').onclick = () => {
+
+document.getElementById('btn-fechar-relatorio-jogador').onclick = function() {
   painelRelatorioJogador.classList.add('escondido');
 };
 
-document.getElementById('btn-guardar-imagem-jogador').onclick = async () => {
+document.getElementById('btn-guardar-imagem-jogador').onclick = async function() {
   const conteudo = document.getElementById('relatorio-jogador-conteudo');
-  const btn = document.getElementById('btn-guardar-imagem-jogador');
-  btn.textContent = '⏳ A gerar...';
+  const btn = this;
+  const txtOriginal = btn.innerHTML;
+  btn.innerHTML = '⏳ A gerar...';
   btn.disabled = true;
+
   try {
     const canvas = await html2canvas(conteudo, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
     const jogador = estado.plantel.find(j => j.id === estado.jogadorAtualDetalheId);
-    const nome = jogador.nome.replace(/\s+/g, '_');
     const link = document.createElement('a');
-    link.download = `jogador_${jogador.numero}_${nome}.png`;
+    link.download = `jogador_${jogador.numero}_${jogador.nome.replace(/\s+/g, '_')}.png`;
     link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
   } catch (err) {
     console.error(err);
-    alert('Erro ao gerar imagem. Vê o Console.');
+    alert('Erro ao gerar imagem.');
   } finally {
-    btn.textContent = '🖼️ Guardar imagem';
+    btn.innerHTML = txtOriginal;
     btn.disabled = false;
   }
 };
+
 document.getElementById('btn-imprimir-jogador').onclick = () => window.print();
 
 async function renderizarRelatorioJogador(jogadorId) {
