@@ -726,3 +726,12 @@ button:active { transform: scale(0.96); }
     padding: 12px 4px !important;
   }
 }
+/* Forçar o relatório a ficar por cima de tudo quando ativo */
+#painel-relatorio:not(.escondido),
+#painel-relatorio-jogador:not(.escondido) {
+  z-index: 99999 !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  background: var(--bg) !important;
+}
